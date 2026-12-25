@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Gallery</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        #gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #00000015;
+        }
+
+        .card img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Image Gallery</h1>
+
+    <button onclick="getImages()">Refresh Images</button>
+
+    <div id="gallery"></div>
+
+    <script>
+
+        async function getImages() {
+
+            const gallery = document.getElementById("gallery");
+
+            try {
+                const response = await fetch(
+                    "http://localhost:1206/images"
+                );
+
+                if (!response.ok)
+                    throw new Error("Failed to fetch images");
+
+                const images = await response.json();
+
+                gallery.innerHTML = "";
+
+                images.forEach(image => {
+
+                    const card = document.createElement("div");
+                    card.className = "card";
+
+                    const img = document.createElement("img");
+
+                    img.src = `data:${image.type};base64,${image.data}`;
+                    img.alt = image.name;
+
+                    const name = document.createElement("h3");
+                    name.textContent = image.name;
+
+                    card.append(img, name);
+
+                    gallery.appendChild(card);
+                });
+
+                if (images.length === 0)
+                    gallery.textContent = "No images available";
+
+            } catch (error) {
+                gallery.textContent = error.message;
+            }
+        }
+
+        getImages();
+
+    </script>
+
+</body>
+</html>
